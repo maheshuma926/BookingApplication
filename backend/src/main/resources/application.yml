@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: booking-backend
+  profiles:
+    active: dev
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET}
+    jwt-expiration-seconds: ${APP_JWT_EXPIRATION_SECONDS:3600}
+    default-user: ${APP_DEFAULT_USER:user}
+    default-password: ${APP_DEFAULT_PASSWORD:password}
+    default-role: ${APP_DEFAULT_ROLE:USER}
+    admin-user: ${APP_ADMIN_USER:admin}
+    admin-password: ${APP_ADMIN_PASSWORD:admin123}
+    admin-role: ${APP_ADMIN_ROLE:ADMIN}
+  payment:
+    webhook-secret: ${APP_PAYMENT_WEBHOOK_SECRET:local-webhook-secret}
+

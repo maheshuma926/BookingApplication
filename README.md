@@ -1,5 +1,11 @@
 # Rules for AI-generated code
 
+## Run Backend First
+```powershell
+Set-Location "backend"
+mvn spring-boot:run
+```
+
 ## Always
 - Follow `.copilot/*.md` strictly.
 - Use `.copilot/tech-stack.md` as the single source of truth for stack and versions.

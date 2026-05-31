@@ -1,0 +1,125 @@
+### Booking Backend API Requests
+### Use with IntelliJ HTTP Client
+
+@host = http://localhost:8080
+@webhookPayload = payment_webhook_event_ok
+@webhookSignature = adb58c92640e725804fdbf7b8a344dcfe2088a777eb106a803971d327737b3c1
+
+### 1) Health check (public)
+GET {{host}}/actuator/health
+Accept: application/json
+
+### 2) User login
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "password"
+}
+
+> {%
+client.test("User login returns token", function() {
+  client.assert(response.status === 200, "Expected HTTP 200");
+  client.assert(response.body.token, "Token should be present");
+});
+client.global.set("userToken", response.body.token);
+%}
+
+### 3) Create booking (requires auth)
+POST {{host}}/api/v1/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "customerId": "cust-1001",
+  "amount": 149.99,
+  "currency": "USD"
+}
+
+> {%
+client.test("Create booking returns id", function() {
+  client.assert(response.status === 201, "Expected HTTP 201");
+  client.assert(response.body.id, "Booking id should be present");
+});
+client.global.set("bookingId", response.body.id);
+%}
+
+### 4) List bookings (requires auth)
+GET {{host}}/api/v1/bookings
+Authorization: Bearer {{userToken}}
+Accept: application/json
+
+### 5) Create payment (requires auth + idempotency)
+POST {{host}}/api/v1/payments
+Authorization: Bearer {{userToken}}
+Idempotency-Key: {{$uuid}}
+Content-Type: application/json
+
+{
+  "bookingId": "{{bookingId}}",
+  "amount": 149.99,
+  "currency": "USD"
+}
+
+> {%
+client.test("Create payment returns id", function() {
+  client.assert(response.status === 201, "Expected HTTP 201");
+  client.assert(response.body.id, "Payment id should be present");
+});
+client.global.set("paymentId", response.body.id);
+%}
+
+### 6) Confirm payment (requires auth)
+POST {{host}}/api/v1/payments/{{paymentId}}/confirm
+Authorization: Bearer {{userToken}}
+Accept: application/json
+
+### 7) Payment webhook (public, signature validated)
+POST {{host}}/api/v1/payments/webhook
+X-Signature: {{webhookSignature}}
+Content-Type: text/plain
+
+{{webhookPayload}}
+
+### 8) Create refund (requires auth + idempotency)
+POST {{host}}/api/v1/refunds
+Authorization: Bearer {{userToken}}
+Idempotency-Key: {{$uuid}}
+Content-Type: application/json
+
+{
+  "paymentId": "{{paymentId}}",
+  "amount": 49.99,
+  "currency": "USD"
+}
+
+### 9) Admin login
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+> {%
+client.test("Admin login returns token", function() {
+  client.assert(response.status === 200, "Expected HTTP 200");
+  client.assert(response.body.token, "Admin token should be present");
+});
+client.global.set("adminToken", response.body.token);
+%}
+
+### 10) Reconciliation status (admin role required)
+GET {{host}}/api/v1/admin/reconciliation/status
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+### 11) Negative test: invalid webhook signature should fail
+POST {{host}}/api/v1/payments/webhook
+X-Signature: invalid-signature
+Content-Type: text/plain
+
+{{webhookPayload}}
+

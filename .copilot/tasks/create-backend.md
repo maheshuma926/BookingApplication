@@ -25,8 +25,8 @@ Use `.copilot/tech-stack.md` as the authoritative source for:
 Do not redefine or hardcode conflicting versions in this task file.
 
 ## Implementation Checklist
-- [ ] Scaffold backend app under `backend/` with Spring Boot initializer.
-- [ ] Create base package structure:
+- [x] Scaffold backend app under `backend/` with Spring Boot initializer.
+- [x] Create base package structure:
   - `controller`
   - `service`
   - `repository`
@@ -37,9 +37,9 @@ Do not redefine or hardcode conflicting versions in this task file.
   - `security`
   - `audit`
   - `exception`
-- [ ] Add dependencies for web, security, validation, data-jpa, actuator, openapi, flyway, testcontainers.
-- [ ] Configure environment profiles: `dev`, `staging`, `prod`.
-- [ ] Add DB migrations for core tables:
+- [x] Add dependencies for web, security, validation, data-jpa, actuator, openapi, flyway, testcontainers.
+- [x] Configure environment profiles: `dev`, `staging`, `prod`.
+- [x] Add DB migrations for core tables:
   - users/roles
   - bookings
   - payments
@@ -47,33 +47,33 @@ Do not redefine or hardcode conflicting versions in this task file.
   - refunds
   - audit_events
   - idempotency_keys
-- [ ] Implement auth and authorization:
+- [x] Implement auth and authorization:
   - JWT validation
   - RBAC roles (`USER`, `ADMIN`, `SUPPORT`)
   - method-level checks for sensitive operations
-- [ ] Implement API modules:
+- [x] Implement API modules:
   - Auth API
   - Booking API
   - Payment API (initiate/confirm)
   - Refund API
   - Admin API (read-only operational endpoints)
-- [ ] Add idempotency middleware/filter for payment and refund endpoints.
-- [ ] Implement audit event pipeline with required fields from `guardrails.md`.
-- [ ] Integrate payment gateway abstraction:
+- [x] Add idempotency middleware/filter for payment and refund endpoints.
+- [x] Implement audit event pipeline with required fields from `guardrails.md`.
+- [x] Integrate payment gateway abstraction:
   - provider interface + implementation
   - webhook endpoint with signature verification and replay protection
-- [ ] Add global exception handling (`@ControllerAdvice`) with consistent error schema.
-- [ ] Add observability:
+- [x] Add global exception handling (`@ControllerAdvice`) with consistent error schema.
+- [x] Add observability:
   - correlation/request IDs
   - structured logs
   - actuator health/readiness
   - metrics for payment success/failure, webhook latency, reconciliation lag
-- [ ] Add containerization support:
+- [x] Add containerization support:
   - create `backend/Dockerfile` (multi-stage build),
   - add `backend/.dockerignore`,
   - provide compose setup for backend + database,
   - define docker profile/env variables for local container runs.
-- [ ] Add tests:
+- [x] Add tests:
   - unit tests for services
   - integration tests for APIs and DB interactions
   - security tests for authz/authn failures

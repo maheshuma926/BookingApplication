@@ -23,3 +23,8 @@ management:
       probes:
         enabled: true
 
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:docker-local-jwt-secret-must-be-at-least-32-bytes}
+  payment:
+    webhook-secret: ${APP_PAYMENT_WEBHOOK_SECRET:docker-local-webhook-secret}
